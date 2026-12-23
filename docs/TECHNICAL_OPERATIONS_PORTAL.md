@@ -1,0 +1,69 @@
+# Fundi Connect Technical Operations Portal
+
+## Purpose
+
+A friendly, admin-only control room for diagnosing and tracking technical issues across GitHub, Vercel, and Supabase. The portal is intended to explain what is wrong, why it matters, and the safest next action. It is not a public status page and must not become an unrestricted production control panel.
+
+## Initial priorities
+
+1. **Administrator access:** owner reports that administrator credentials have been changed. Verify the admin sign-in, role authorization, session invalidation, and recovery path. Never store credentials in this repository.
+2. **Email verification redirect:** after successful email verification, a user currently appears to be redirected to `http://localhost:3000/`. Configure Supabase Auth Site URL and redirect allow-list for the canonical production domain, retain localhost only for local development, inspect the confirmation email template and callback route, and verify the end-to-end flow. A newly verified ordinary signup should continue to the intended client onboarding destination unless a separately verified role assignment says otherwise.
+3. **Technical operations portal:** start with a read-only dashboard, then add incident tracking and safe remediation workflows.
+
+## Current application context
+
+- The existing admin route layout is `src/routes/admin.tsx`; it checks the authenticated user's profile role before rendering the admin area.
+- The admin navigation lives in `src/components/admin/AdminSidebar.tsx`.
+- Supabase project reference: `kmdgxvhstsbyeihacjwa` (project status observed as ACTIVE_HEALTHY on 2026-12-23).
+- Public schema inspection showed existing RLS-enabled `profiles` and `audit_log` tables. Do not assume the existing audit table is sufficient for portal incidents without reviewing its policies and intended semantics.
+- The portal must not write to production tables or change Auth settings merely to display diagnostics.
+
+## Planned sections
+
+- **Overview:** open critical/high incidents, last successful deploy, current provider connectivity, and last checked timestamps.
+- **GitHub:** default branch and latest commit, open PRs, failed workflow runs, dependency alerts, security advisories, and repository audit findings.
+- **Vercel:** production/preview deployment state, build logs, aliases/domains, runtime errors, and environment-variable *presence* (never values).
+- **Supabase:** project status, database/API reachability, migration drift, RLS/security advisors, Auth redirect configuration, and sanitized Auth/Postgres/Edge Function errors.
+- **Incidents:** searchable issue register with source, title, evidence, severity, affected environment, owner, status, remediation, verification, and timestamps.
+- **Runbooks:** guided fixes with prechecks, blast-radius warnings, rollback steps, and verification steps.
+
+## Integration and security architecture
+
+1. Browser UI calls authenticated server endpoints; provider tokens are never sent to the browser.
+2. Each provider adapter uses a dedicated least-privilege credential stored only in server-side environment variables or a managed secret store.
+3. Start with read-only scopes. Do not grant repository write, deployment promotion, database mutation, or Auth administration scopes until each action has a reviewed use case.
+4. Require server-side admin authorization for every portal endpoint. A hidden navigation item is not authorization.
+5. Re-check the current admin role from trusted server-side data; do not authorize from user-editable Supabase `user_metadata`.
+6. Record every mutation in an append-only audit trail: actor, action, target, reason, before/after summary (redacted), timestamp, and result.
+7. Redact access tokens, refresh tokens, API keys, passwords, email magic links, phone numbers, and sensitive customer data from logs and incident evidence.
+8. Treat provider outages, rate limits, stale snapshots, and partial API results as **Unknown/Degraded**, never as healthy.
+9. Production mutations require a clear impact preview, explicit confirmation, and a tested rollback/recovery path. Destructive actions remain out of scope for the initial release.
+
+## Incident severity
+
+- **Critical:** active credential exposure, confirmed compromise, data loss, or major security boundary failure. Block release and initiate containment.
+- **High:** production authentication or core service failure, serious data exposure risk, or production deploy failure. Escalate immediately.
+- **Medium:** degraded feature, reproducibility issue, or non-critical integration failure.
+- **Low:** minor defect or usability issue.
+- **Info:** observation, maintenance note, or improvement.
+
+## Delivery sequence
+
+- [x] Inspect existing admin gate and navigation.
+- [x] Confirm the linked Supabase project is reachable and inspect public table metadata.
+- [x] Create feature branch and begin portal foundation.
+- [ ] Add an admin-only Technical Operations route with clearly labelled provider states.
+- [ ] Build server-side GitHub, Vercel, and Supabase read-only adapters.
+- [ ] Review existing RLS and create a dedicated incidents schema/migration only after access requirements are documented.
+- [ ] Add incident ingestion, deduplication, severity, ownership, status, and verification workflow.
+- [ ] Add safe runbooks and production mutation approval gates.
+- [ ] Add tests for authorization, secret redaction, provider failures, stale data, and audit events.
+- [ ] Verify production email confirmation redirects and administrator access.
+- [ ] Generate and commit a fresh npm lockfile; validate using `npm ci` and a production build.
+
+## Known open items
+
+- The exposed verification URL contained bearer credentials. Treat that session as compromised; revoke it and require fresh authentication. The URL and its tokens are intentionally not reproduced here.
+- Production email verification currently appears to use a localhost redirect; Supabase Auth URL Configuration and email templates still need review.
+- The missing `package-lock.json` remains an open reproducibility finding.
+- The initial portal branch is a foundation only. Provider connections and operational actions are not yet implemented or verified.
