@@ -6,7 +6,7 @@ A friendly, admin-only control room for diagnosing and tracking technical issues
 
 ## Initial priorities
 
-1. **Administrator access:** owner reports that administrator credentials have been changed. Verify the admin sign-in, role authorization, session invalidation, and recovery path. Never store credentials in this repository.
+1. **Administrator access:** administrator email/password rotation and revocation of the previously exposed session remain outstanding. Verify admin sign-in, role authorization, session invalidation, and recovery path after the owner completes those steps. Never store credentials in this repository.
 2. **Email verification redirect:** after successful email verification, a user currently appears to be redirected to `http://localhost:3000/`. Configure Supabase Auth Site URL and redirect allow-list for the canonical production domain, retain localhost only for local development, inspect the confirmation email template and callback route, and verify the end-to-end flow. A newly verified ordinary signup should continue to the intended client onboarding destination unless a separately verified role assignment says otherwise.
 3. **Technical operations portal:** start with a read-only dashboard, then add incident tracking and safe remediation workflows.
 
@@ -52,7 +52,7 @@ A friendly, admin-only control room for diagnosing and tracking technical issues
 - [x] Inspect existing admin gate and navigation.
 - [x] Confirm the linked Supabase project is reachable and inspect public table metadata.
 - [x] Create feature branch and begin portal foundation.
-- [ ] Add an admin-only Technical Operations route with clearly labelled provider states.
+- [x] Add an admin-only Technical Operations route with clearly labelled provider states.
 - [ ] Build server-side GitHub, Vercel, and Supabase read-only adapters.
 - [x] Inspect Supabase Auth logs and identify the email confirmation 429 rate-limit error.
 - [x] Add multi-role support foundation and assign Gene the admin, fundi, and client role rows.
@@ -69,4 +69,4 @@ A friendly, admin-only control room for diagnosing and tracking technical issues
 - The exposed verification URL contained bearer credentials. Treat that session as compromised; owner-led session revocation and fresh authentication remain required. The URL and its tokens are intentionally not reproduced here.
 - Supabase Auth logs confirm project-wide email confirmation send throttling (429 `over_email_send_rate_limit`) and localhost as the signup referer. Custom SMTP and production Auth URL configuration still need review.
 - The missing `package-lock.json` remains an open reproducibility finding.
-- The initial portal branch is a foundation only. Provider connections and operational actions are not yet implemented or verified.
+- The initial portal route is registered in the generated TanStack route tree and the Vercel preview build is READY. Provider connections and operational actions are not yet implemented or verified; the incident list is a dated manual snapshot, not a live feed.
