@@ -88,15 +88,15 @@ function TechnicalOperations() {
           <ol className="mt-4 space-y-4">
             <li className="flex gap-3">
               <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-destructive/10 text-xs font-bold text-destructive">1</span>
-              <div><p className="text-sm font-medium">Secure administrator access</p><p className="text-xs text-muted-foreground">Owner reports credentials changed; verify role, sign-in and session revocation.</p></div>
+              <div><p className="text-sm font-medium">Secure administrator access</p><p className="text-xs text-muted-foreground">Admin email/password rotation and revocation of the previously exposed session are still outstanding.</p></div>
             </li>
             <li className="flex gap-3">
               <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-amber-500/10 text-xs font-bold text-amber-700">2</span>
-              <div><p className="text-sm font-medium">Fix email verification destination</p><p className="text-xs text-muted-foreground">Replace the production localhost callback with the approved production origin and test signup end-to-end.</p></div>
+              <div><p className="text-sm font-medium">Fix email verification destination</p><p className="text-xs text-muted-foreground">Set the production Site URL and redirect allow-list; verify confirmation callback and custom SMTP delivery.</p></div>
             </li>
             <li className="flex gap-3">
               <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary/10 text-xs font-bold text-primary">3</span>
-              <div><p className="text-sm font-medium">Connect diagnostics</p><p className="text-xs text-muted-foreground">Add secure read-only GitHub, Vercel and Supabase issue feeds.</p></div>
+              <div><p className="text-sm font-medium">Connect diagnostics</p><p className="text-xs text-muted-foreground">Connect server-side read-only diagnostics and incident ingestion; never expose provider secrets.</p></div>
             </li>
           </ol>
         </div>
