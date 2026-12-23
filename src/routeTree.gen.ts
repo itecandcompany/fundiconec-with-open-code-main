@@ -192,6 +192,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/privacy'
     | '/admin/catalog'
+    | '/admin/operations'
     | '/admin/jobs'
     | '/admin/users'
     | '/app/account'
