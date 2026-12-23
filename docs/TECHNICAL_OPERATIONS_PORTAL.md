@@ -54,6 +54,9 @@ A friendly, admin-only control room for diagnosing and tracking technical issues
 - [x] Create feature branch and begin portal foundation.
 - [ ] Add an admin-only Technical Operations route with clearly labelled provider states.
 - [ ] Build server-side GitHub, Vercel, and Supabase read-only adapters.
+- [x] Inspect Supabase Auth logs and identify the email confirmation 429 rate-limit error.
+- [x] Add multi-role support foundation and assign Gene the admin, fundi, and client role rows.
+- [ ] Validate multi-role fundi/client workflows in a Vercel preview.
 - [ ] Review existing RLS and create a dedicated incidents schema/migration only after access requirements are documented.
 - [ ] Add incident ingestion, deduplication, severity, ownership, status, and verification workflow.
 - [ ] Add safe runbooks and production mutation approval gates.
@@ -63,7 +66,7 @@ A friendly, admin-only control room for diagnosing and tracking technical issues
 
 ## Known open items
 
-- The exposed verification URL contained bearer credentials. Treat that session as compromised; revoke it and require fresh authentication. The URL and its tokens are intentionally not reproduced here.
-- Production email verification currently appears to use a localhost redirect; Supabase Auth URL Configuration and email templates still need review.
+- The exposed verification URL contained bearer credentials. Treat that session as compromised; owner-led session revocation and fresh authentication remain required. The URL and its tokens are intentionally not reproduced here.
+- Supabase Auth logs confirm project-wide email confirmation send throttling (429 `over_email_send_rate_limit`) and localhost as the signup referer. Custom SMTP and production Auth URL configuration still need review.
 - The missing `package-lock.json` remains an open reproducibility finding.
 - The initial portal branch is a foundation only. Provider connections and operational actions are not yet implemented or verified.
