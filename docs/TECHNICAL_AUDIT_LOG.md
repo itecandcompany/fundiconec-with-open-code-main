@@ -158,3 +158,19 @@ All timestamps use ISO 8601 with the Africa/Dar_es_Salaam offset (UTC+03:00). Ne
 - **Verification performed:** Inspected route-tree registration points and confirmed one import, one route definition, and one admin-child mapping. Latest Vercel deployment before this correction was READY; a new preview build is required to validate these latest commits.
 - **Limitations:** No authenticated browser smoke test has yet confirmed the `/admin/operations` page renders for an admin and is denied to a non-admin. No production deployment or merge performed.
 - **Future prevention:** Route additions must be checked in the generated route tree or validated through the router generator in CI; add a route smoke test. Security status copy must be evidence-based and corrected immediately when owner-reported state changes.
+
+
+### FC-2026-12-23-011 — Role-change endpoint could erase multi-role assignments
+- **Date/time:** 2026-12-23T16:36:00+03:00
+- **Project / branch / commit:** `itecandcompany/fundiconec-with-open-code-main`, `feat/ops-portal-foundation`; remediation commit `6bcab90`.
+- **Area:** Authorization, role management, multi-role accounts.
+- **Finding and evidence:** Review of `src/lib/adminUsers.functions.ts` found that the admin role-change endpoint deleted every `user_roles` row for a target user before inserting only the newly selected role. This would silently remove unrelated capabilities from multi-role accounts.
+- **Severity:** High
+- **Impact:** An administrator changing a user's primary role could unintentionally strip admin, fundi, or client capabilities. This conflicts with the new multi-role account model.
+- **Status:** Remediated on feature branch; preview build queued, not yet verified.
+- **Recommended fix:** Role assignment now uses an idempotent upsert on the `(user_id, role)` unique key and preserves all other assigned roles. Role removal must be implemented as a separate explicit operation with last-admin protection and audit logging.
+- **Future prevention:** Add tests for additive role assignment, explicit role removal, last-admin protection, and all supported role combinations. Never delete all role rows as part of a single-role update.
+- **Verification performed:** Inspected the existing endpoint and replaced the delete-all/insert-one sequence with a targeted upsert. Vercel preview for commit `6bcab90` is QUEUED at time of record.
+- **Limitations / checks not run:** Typecheck, automated tests, authenticated admin UI test, and preview build are pending.
+- **Owner:** Fundi Connect maintainers
+- **Next review date:** 2026-12-24
