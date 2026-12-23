@@ -109,8 +109,6 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/admin/catalog': typeof AdminCatalogRoute
   '/admin/operations': typeof AdminOperationsRoute
-  '/admin/operations': typeof AdminOperationsRoute
-  '/admin/operations': typeof AdminOperationsRoute
   '/admin/jobs': typeof AdminJobsRoute
   '/admin/users': typeof AdminUsersRoute
   '/app/account': typeof AppAccountRoute
@@ -125,6 +123,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/privacy': typeof PrivacyRoute
   '/admin/catalog': typeof AdminCatalogRoute
+  '/admin/operations': typeof AdminOperationsRoute
   '/admin/jobs': typeof AdminJobsRoute
   '/admin/users': typeof AdminUsersRoute
   '/app/account': typeof AppAccountRoute
@@ -142,6 +141,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/privacy': typeof PrivacyRoute
   '/admin/catalog': typeof AdminCatalogRoute
+  '/admin/operations': typeof AdminOperationsRoute
   '/admin/jobs': typeof AdminJobsRoute
   '/admin/users': typeof AdminUsersRoute
   '/app/account': typeof AppAccountRoute
@@ -160,6 +160,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/privacy'
     | '/admin/catalog'
+    | '/admin/operations'
     | '/admin/jobs'
     | '/admin/users'
     | '/app/account'
@@ -174,6 +175,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/privacy'
     | '/admin/catalog'
+    | '/admin/operations'
     | '/admin/jobs'
     | '/admin/users'
     | '/app/account'
@@ -307,6 +309,13 @@ declare module '@tanstack/react-router' {
       path: '/catalog'
       fullPath: '/admin/catalog'
       preLoaderRoute: typeof AdminCatalogRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/operations': {
+      id: '/admin/operations'
+      path: '/operations'
+      fullPath: '/admin/operations'
+      preLoaderRoute: typeof AdminOperationsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/operations': {
