@@ -145,3 +145,16 @@ All timestamps use ISO 8601 with the Africa/Dar_es_Salaam offset (UTC+03:00). Ne
 - **Limitations / checks not run:** Full advisory details, package path, npm audit JSON, local clean install, and remediation tests are not yet available. Do not claim the vulnerability is identified or fixed.
 - **Owner:** Fundi Connect maintainers
 - **Next review date:** 2026-12-24
+
+
+### FC-2026-12-23-009 — Technical Operations route registration and status copy corrected
+- **Date:** 2026-12-23
+- **Project / branch:** `itecandcompany/fundiconec-with-open-code-main`, `feat/ops-portal-foundation`, PR #3.
+- **Area:** Admin routing, operations UI, security-status accuracy.
+- **Finding and evidence:** The new `src/routes/admin.operations.tsx` file existed and appeared in the admin sidebar, but the committed `src/routeTree.gen.ts` did not contain its import, route definition, path types, or admin child registration. The portal also contained stale copy implying administrator credentials had been changed, contrary to the owner's correction.
+- **Severity:** High for route discoverability; Medium for misleading security status.
+- **Impact:** The sidebar could point to a route not represented in the checked-in route tree, and the portal could falsely imply critical account-hardening actions were complete.
+- **Status:** Corrected on the feature branch. Added the operations route import, route definition, route type entries, module augmentation, and admin child registration. Corrected the portal's administrator security status text and updated the operations documentation.
+- **Verification performed:** Inspected route-tree registration points and confirmed one import, one route definition, and one admin-child mapping. Latest Vercel deployment before this correction was READY; a new preview build is required to validate these latest commits.
+- **Limitations:** No authenticated browser smoke test has yet confirmed the `/admin/operations` page renders for an admin and is denied to a non-admin. No production deployment or merge performed.
+- **Future prevention:** Route additions must be checked in the generated route tree or validated through the router generator in CI; add a route smoke test. Security status copy must be evidence-based and corrected immediately when owner-reported state changes.
