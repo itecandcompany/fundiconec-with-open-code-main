@@ -193,8 +193,10 @@ function AuthPage() {
   // Redirect signed-in users away — but NOT during the recovery/reset flow,
   // because Supabase logs the user in with a limited recovery session.
   useEffect(() => {
-    if (!loading && user && view !== "reset") navigate({ to: "/app" });
-  }, [user, loading, navigate, view]);
+    if (!loading && user && view !== "reset") {
+      navigate({ to: role === "client" ? "/app/" : "/app" });
+    }
+  }, [user, loading, navigate, view, role]);
 
   // Detect password-recovery links from the "forgot password" email.
   useEffect(() => {
@@ -315,7 +317,7 @@ function AuthPage() {
       toast.error(friendlyAuthError(error.message));
       return;
     }
-    navigate({ to: "/app" });
+    navigate({ to: role === "client" ? "/app/" : "/app" });
   };
 
   if (loading) {
