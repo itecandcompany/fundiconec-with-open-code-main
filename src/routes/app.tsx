@@ -8,9 +8,9 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/app")({ component: AppLayout });
 
 function AppLayout() {
-  const { user, profile, loading } = useAuth();
+  const { user, profile, roles, loading } = useAuth();
   const userId = user?.id;
-  const profileRole = profile?.role;
+  const hasFundiRole = roles.includes("fundi") || profile?.role === "fundi";
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [fundiChecked, setFundiChecked] = useState(false);
@@ -19,19 +19,29 @@ function AppLayout() {
     if (!loading && !user) navigate({ to: "/auth", search: { role: "client" } });
   }, [user, loading, navigate]);
 
-  // For fundis: if no fundis row exists, push to setup
+  // Any account with the fundi role must have a fundi profile, even when
+  // admin or client is its primary profile role.
   useEffect(() => {
-    if (loading || !userId || !profileRole || profileRole !== "fundi") return;
+    if (loading || !userId || !hasFundiRole) {
+      setFundiChecked(true);
+      return;
+    }
+    let cancelled = false;
+    setFundiChecked(false);
     supabase
       .from("fundis")
       .select("id")
       .eq("id", userId)
       .maybeSingle()
-      .then(({ data }) => {
+      .then(({ data, error }) => {
+        if (cancelled) return;
         setFundiChecked(true);
-        if (!data) navigate({ to: "/fundi/setup" });
+        if (!error && !data) navigate({ to: "/fundi/setup" });
       });
-  }, [userId, profileRole, loading, navigate]);
+    return () => {
+      cancelled = true;
+    };
+  }, [userId, hasFundiRole, loading, navigate]);
 
   if (loading || !profile) {
     return (
@@ -39,22 +49,13 @@ function AppLayout() {
     );
   }
 
-  const isFundi = profile.role === "fundi";
-
-  if (isFundi) {
+  // /app is the fundi workspace; /app/ and its child routes remain the
+  // client marketplace. This lets multi-role users choose either workflow.
+  if (hasFundiRole && pathname === "/app") {
     if (!fundiChecked) {
       return (
         <div className="min-h-screen grid place-items-center text-muted-foreground">Loading…</div>
       );
-    }
-    // The fundi dashboard below owns the exact "/app" path. Any deeper
-    // route (e.g. /app/jobs, /app/account) needs to actually render, not be
-    // replaced by the dashboard every time — hand off to the matched child
-    // route. AppTabBar is what makes those routes reachable at all: it's
-    // the only nav a fundi has (Home/Jobs/Help/Account), same component the
-    // client side already uses.
-    if (pathname !== "/app") {
-      return <Outlet />;
     }
     return (
       <div className="min-h-[var(--app-100vh)] bg-background pb-24 lg:pb-8 lg:pl-60">

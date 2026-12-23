@@ -16,6 +16,7 @@ interface AuthCtx {
   user: User | null;
   session: Session | null;
   profile: Profile | null;
+  roles: AppRole[];
   loading: boolean;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
@@ -27,11 +28,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [roles, setRoles] = useState<AppRole[]>([]);
   const [loading, setLoading] = useState(true);
 
   const loadProfile = async (uid: string) => {
-    const { data } = await supabase.from("profiles").select("*").eq("id", uid).maybeSingle();
-    setProfile((data as Profile) ?? null);
+    const [profileResult, rolesResult] = await Promise.all([
+      supabase.from("profiles").select("*").eq("id", uid).maybeSingle(),
+      supabase.from("user_roles").select("role").eq("user_id", uid),
+    ]);
+    const nextProfile = (profileResult.data as Profile) ?? null;
+    setProfile(nextProfile);
+    const assigned = (rolesResult.data ?? [])
+      .map((row) => row.role as AppRole)
+      .filter((role): role is AppRole => ["client", "fundi", "admin"].includes(role));
+    // Keep legacy accounts working if their profile role predates user_roles.
+    if (nextProfile && !assigned.includes(nextProfile.role)) assigned.push(nextProfile.role);
+    setRoles(Array.from(new Set(assigned)));
   };
 
   useEffect(() => {
@@ -39,9 +51,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSession(sess);
       setUser(sess?.user ?? null);
       if (sess?.user) {
-        setTimeout(() => loadProfile(sess.user.id), 0);
+        setTimeout(() => void loadProfile(sess.user.id), 0);
       } else {
         setProfile(null);
+        setRoles([]);
       }
     });
 
@@ -61,6 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = async () => {
     await supabase.auth.signOut();
     setProfile(null);
+    setRoles([]);
   };
 
   const refreshProfile = async () => {
@@ -68,7 +82,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <Ctx.Provider value={{ user, session, profile, loading, signOut, refreshProfile }}>
+    <Ctx.Provider value={{ user, session, profile, roles, loading, signOut, refreshProfile }}>
       {children}
     </Ctx.Provider>
   );
