@@ -1,0 +1,50 @@
+name: Generate npm lockfile
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - .github/workflows/generate-lockfile.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: npm-lockfile-master
+  cancel-in-progress: false
+
+jobs:
+  lockfile:
+    name: Generate and validate package-lock.json
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: master
+          persist-credentials: true
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Record toolchain
+        run: |
+          node --version
+          npm --version
+      - name: Generate lockfile without running package scripts
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Validate clean reproducible install
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Commit lockfile
+        run: |
+          if git diff --quiet -- package-lock.json; then
+            echo "package-lock.json is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "build: add reproducible npm lockfile"
+          git push origin HEAD:master
