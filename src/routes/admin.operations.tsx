@@ -79,6 +79,18 @@ function TechnicalOperations() {
         })}
       </section>
 
+      <section className="rounded-xl border bg-card p-5">
+        <div className="flex items-center justify-between gap-3">
+          <div><h2 className="font-semibold">Open technical findings</h2><p className="text-xs text-muted-foreground">Manual evidence snapshot · 23 Dec 2026 · not a live feed</p></div>
+          <span className="text-xs text-muted-foreground">4 open</span>
+        </div>
+        <div className="mt-4 space-y-3">
+          <div className="border-b pb-3"><p className="text-sm font-medium">Critical · Exposed authentication session</p><p className="text-xs text-muted-foreground">Revoke exposed session and rotate admin email/password. Owner action remains outstanding.</p></div>
+          <div className="border-b pb-3"><p className="text-sm font-medium">High · Email confirmation rate limit</p><p className="text-xs text-muted-foreground">Supabase Auth returned HTTP 429 over_email_send_rate_limit. Configure custom SMTP and verify production redirect.</p></div>
+          <div className="border-b pb-3"><p className="text-sm font-medium">High · npm dependency advisory</p><p className="text-xs text-muted-foreground">Vercel install reported one high-severity vulnerability. Exact package and dependency path remain unidentified.</p></div>
+          <div><p className="text-sm font-medium">Medium · Missing package lockfile</p><p className="text-xs text-muted-foreground">Commit package-lock.json and verify a clean npm ci install.</p></div>
+        </div>
+      </section>
       <section className="grid gap-3 md:grid-cols-2">
         <div className="rounded-xl border bg-card p-5">
           <div className="flex items-center gap-2">
