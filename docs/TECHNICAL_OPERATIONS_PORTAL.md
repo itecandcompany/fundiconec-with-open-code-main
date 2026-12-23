@@ -52,8 +52,8 @@ A friendly, admin-only control room for diagnosing and tracking technical issues
 - [x] Inspect existing admin gate and navigation.
 - [x] Confirm the linked Supabase project is reachable and inspect public table metadata.
 - [x] Create feature branch and begin portal foundation.
-- [x] Add an admin-only Technical Operations route with clearly labelled provider states.
-- [ ] Build server-side GitHub, Vercel, and Supabase read-only adapters.
+- [x] Add an admin-only Technical Operations dashboard with service-state panels, deployment evidence, severity metrics, authentication watch, release gate, and a prioritized incident queue. Provider-console links are secondary shortcuts, not the dashboard itself.
+- [ ] Build server-side GitHub, Vercel, and Supabase read-only adapters and replace dated evidence snapshots with live, timestamped diagnostics.
 - [x] Inspect Supabase Auth logs and identify the email confirmation 429 rate-limit error.
 - [x] Add multi-role support foundation and assign Gene the admin, fundi, and client role rows.
 - [ ] Validate multi-role fundi/client workflows in a Vercel preview.
@@ -69,4 +69,4 @@ A friendly, admin-only control room for diagnosing and tracking technical issues
 - The exposed verification URL contained bearer credentials. Treat that session as compromised; owner-led session revocation and fresh authentication remain required. The URL and its tokens are intentionally not reproduced here.
 - Supabase Auth logs confirm project-wide email confirmation send throttling (429 `over_email_send_rate_limit`) and localhost as the signup referer. Custom SMTP and production Auth URL configuration still need review.
 - The missing `package-lock.json` remains an open reproducibility finding.
-- The initial portal route is registered in the generated TanStack route tree and the Vercel preview build is READY. Provider connections and operational actions are not yet implemented or verified; the incident list is a dated manual snapshot, not a live feed.
+- The portal route is registered in the generated TanStack route tree. The UI now presents a real operations-dashboard layout (service-state panels, deployment evidence, incident queue, auth watch, and release gate) rather than link cards. Provider connections are not yet wired into the application: the displayed incidents and deployment states are evidence snapshots, not live feeds. The latest dashboard commit `7bb4a33` has a Vercel preview deployment in BUILDING state; build result and browser rendering are not yet verified.
