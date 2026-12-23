@@ -129,3 +129,19 @@ All timestamps use ISO 8601 with the Africa/Dar_es_Salaam offset (UTC+03:00). Ne
 - **Limitations / checks not run:** No SMTP credentials or provider configuration were changed; no test email was sent; rate-limit configuration was not modified. Need to verify the production Site URL and redirect allow-list.
 - **Owner:** Fundi Connect maintainers
 - **Next review date:** 2026-12-24
+
+
+### FC-2026-12-23-008 — Vercel install reports one high-severity npm advisory
+- **Date/time:** 2026-12-23T16:23:00+03:00
+- **Project / branch / commit / deployment:** `itecandcompany/fundiconec-with-open-code-main`; Vercel preview build for `feat/ops-portal-foundation`.
+- **Area:** Dependency security, build pipeline, supply-chain review.
+- **Finding and evidence:** Vercel's `npm install` output reported “1 high severity vulnerability” while installing 580 packages. The same build also emitted an unknown npm `cache-dir` configuration warning, install-script allow-list warnings for build dependencies, and TanStack Start deprecation warnings for `createServerFn().inputValidator()` in `src/lib/adminUsers.functions.ts`.
+- **Severity:** High for the unresolved dependency advisory; Low for the configuration/deprecation warnings pending impact review.
+- **Impact:** The dependency advisory may expose production users or build infrastructure to a known vulnerability. The missing lockfile also means the exact resolved dependency tree can change between builds. Deprecated APIs may become incompatible in a future framework release.
+- **Status:** Open — exact advisory/package not present in the captured build summary; latest preview deployment is queued and has not completed.
+- **Recommended fix:** Run a full `npm audit --json` against the exact dependency tree after generating the committed lockfile; identify the affected package and dependency path; upgrade to a compatible patched release without using `npm audit fix --force` blindly. Review allowed install scripts and remove or correct the obsolete npm cache config. Replace deprecated `inputValidator()` with the supported `validator()` API after checking the installed TanStack version and tests.
+- **Future prevention:** Commit one lockfile; use `npm ci`; run dependency scanning in CI; fail release on unresolved high/critical advisories; review deprecation warnings during framework upgrades.
+- **Verification performed:** Inspected Vercel build events showing the npm audit summary and the specific install/deprecation warnings.
+- **Limitations / checks not run:** Full advisory details, package path, npm audit JSON, local clean install, and remediation tests are not yet available. Do not claim the vulnerability is identified or fixed.
+- **Owner:** Fundi Connect maintainers
+- **Next review date:** 2026-12-24
