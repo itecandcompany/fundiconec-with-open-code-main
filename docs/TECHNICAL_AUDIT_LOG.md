@@ -67,3 +67,34 @@ All timestamps use ISO 8601 with the Africa/Dar_es_Salaam offset (UTC+03:00). Ne
 - **Limitations / checks not run:** No live HTTP response or interactive browser smoke test was available from this environment. Production health and public-domain routing remain unverified.
 - **Owner:** Fundi Connect maintainers
 - **Next review date:** 2026-12-24
+
+ 
+### FC-2026-12-23-004 — Authentication token exposed in shared verification redirect
+- **Date/time:** 2026-12-23T13:26:00+03:00
+- **Project / branch / commit / deployment:** Fundi Connect; Supabase project `kmdgxvhstsbyeihacjwa`; user-reported administrator credential change; exact session/token values intentionally excluded.
+- **Area:** Supabase Auth, email verification, session security.
+- **Finding and evidence:** A full email-verification redirect URL containing an access token and refresh token was pasted into the conversation. Its redirect destination was `http://localhost:3000/`, indicating the verification flow may be using a local-development callback instead of the deployed production origin. The message also indicates a newly verified user is assigned the client role. These are two separate concerns: credential/session exposure and redirect configuration.
+- **Severity:** Critical for the exposed session; High for the production redirect configuration until verified.
+- **Impact:** Anyone obtaining a still-valid bearer token could potentially act as that user within the token's authorization scope. A localhost callback prevents a deployed user from returning to the production app reliably and can cause confusing or broken signup completion.
+- **Status:** In progress — token exposure recorded without reproducing secrets; session revocation and production redirect verification are required. Administrator credential changes are user-reported and have not been independently verified.
+- **Recommended fix:** Revoke the exposed session/refresh-token family and sign the affected account out across sessions; require a fresh authentication. In Supabase Authentication URL Configuration, set the Site URL to the canonical production origin and add only the required production, preview, and localhost development redirect allow-list entries. Review the signup confirmation email template and application callback route; after successful verification, send users to the intended production onboarding route. Never put bearer tokens in logs, tickets, commits, screenshots, or audit records.
+- **Future prevention:** Use short-lived one-time verification links or server-side token-hash exchange; redact URL fragments and authorization headers from telemetry; validate redirect destinations against an allow-list; add an end-to-end signup/verify/redirect test against Preview and Production.
+- **Verification performed:** Reviewed the supplied URL structure and confirmed it contains bearer credentials and a localhost redirect. Confirmed the configured Supabase project is ACTIVE_HEALTHY and inspected public schema metadata; no auth setting was changed.
+- **Limitations / checks not run:** Session revocation was not performed from this conversation. Supabase Auth URL Configuration and email templates were not read or modified. Production verification redirect has not been tested.
+- **Owner:** Fundi Connect maintainers
+- **Next review date:** 2026-12-24
+
+### FC-2026-12-23-005 — Technical operations portal foundation started
+- **Date/time:** 2026-12-23T13:26:00+03:00
+- **Project / branch / commit / deployment:** `itecandcompany/fundiconec-with-open-code-main`; branch `feat/ops-portal-foundation`.
+- **Area:** Developer operations, observability, incident management.
+- **Finding and evidence:** The project has an existing admin-only route layout protected by the current profile role check. GitHub, Vercel, and Supabase are the intended operational systems. Supabase project `kmdgxvhstsbyeihacjwa` reports ACTIVE_HEALTHY and has existing RLS-enabled application tables including `profiles` and `audit_log`.
+- **Severity:** Info
+- **Impact:** A central operations view can make deployment failures, authentication issues, data/API problems, and unresolved defects easier to triage without exposing infrastructure secrets.
+- **Status:** In progress
+- **Recommended fix:** Build the portal behind the existing admin gate; add server-side, least-privilege integrations for GitHub/Vercel/Supabase; persist sanitized incidents with evidence, severity, owner, remediation, and verification; require explicit confirmation and audit logging for production mutations.
+- **Future prevention:** Keep provider credentials server-only; use read-only integrations by default; enforce RLS and admin authorization server-side; redact tokens/PII; test provider failures and stale data; never present unverified service status as healthy.
+- **Verification performed:** Inspected the current admin route guard, admin sidebar, Supabase project status, and public schema metadata. Created the feature branch.
+- **Limitations / checks not run:** No provider API integration, database schema change, deployment action, or live portal build has yet been verified.
+- **Owner:** Fundi Connect maintainers
+- **Next review date:** 2026-12-24
