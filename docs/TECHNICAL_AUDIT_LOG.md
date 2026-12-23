@@ -98,3 +98,34 @@ All timestamps use ISO 8601 with the Africa/Dar_es_Salaam offset (UTC+03:00). Ne
 - **Limitations / checks not run:** No provider API integration, database schema change, deployment action, or live portal build has yet been verified.
 - **Owner:** Fundi Connect maintainers
 - **Next review date:** 2026-12-24
+
+
+### FC-2026-12-23-006 — Multi-role account blocked fundi workflow after admin promotion
+- **Date/time:** 2026-12-23T16:20:00+03:00
+- **Project / branch / commit / deployment:** Supabase project `kmdgxvhstsbyeihacjwa`; GitHub branch `feat/ops-portal-foundation`; PR #3; production database role assignment updated for Gene's account.
+- **Area:** Authentication, authorization, fundi marketplace, role management.
+- **Finding and evidence:** The account had `profiles.role = admin` and `user_roles.role = admin`, but the fundi dashboard route rendered only when the single profile role equalled `fundi`. The server-side open-jobs endpoint independently required a `user_roles` row for `fundi`. The database supports multiple roles per user through a unique constraint on `(user_id, role)`; the `app_role` enum already contains `client`, `fundi`, and `admin`. Gene's fundi profile exists with service `plumber` and availability enabled. One open `plumber` job in `searching` status was present during inspection.
+- **Severity:** High
+- **Impact:** Promoting a working fundi to admin made the dashboard unreachable and prevented the server function from authorizing that account to read open requests.
+- **Status:** In progress — production `user_roles` now includes `admin`, `client`, and `fundi`; profile primary role remains `admin`. Feature branch now loads all assigned roles and renders the fundi workspace at `/app` while preserving client child routes. Preview/build and end-to-end request visibility remain unverified.
+- **Recommended fix:** Keep `profiles.role` as the primary role for legacy/admin UI, but use the many-to-many `user_roles` relation for capabilities. Ensure server functions independently check the required assigned role and profile existence. Add regression tests for admin+fundi+client accounts and ensure client marketplace routes remain reachable.
+- **Future prevention:** Never assume one profile role represents all user capabilities. Add tests for every supported role combination; do not grant roles through user-editable metadata; audit every production role change.
+- **Verification performed:** Queried role table constraints and enum values; verified Gene has all three role rows; verified fundi profile service/availability; inspected route and server-function role checks; committed multi-role auth context and route updates to the feature branch.
+- **Limitations / checks not run:** The updated application is not yet deployed. No browser smoke test, quote submission, client-to-fundi realtime test, or automated test suite has been run.
+- **Owner:** Fundi Connect maintainers
+- **Next review date:** 2026-12-24
+
+### FC-2026-12-23-007 — Supabase email confirmation send quota exceeded
+- **Date/time:** 2026-12-23T16:19:00+03:00
+- **Project / branch / commit / deployment:** Supabase project `kmdgxvhstsbyeihacjwa`; Auth logs on 2026-12-23; application auth route `src/routes/auth.tsx`.
+- **Area:** Authentication, email delivery, signup experience.
+- **Finding and evidence:** Supabase Auth logs show repeated `POST /signup` requests for email confirmation with HTTP 429 and error code `over_email_send_rate_limit` / message `email rate limit exceeded`. The requests came from the same project/IP window and used the built-in Supabase mail sender. These are email-send quota failures, not evidence of incorrect passwords. Logs also show the request referer was localhost, reinforcing the outstanding production redirect configuration finding.
+- **Severity:** High for signup/confirmation availability; Medium for UX handling.
+- **Impact:** New users and users requesting another confirmation email may see “Too many attempts” even when their credentials are correct. Built-in email delivery quota is shared across the project and is restrictive for production use.
+- **Status:** In progress — exact cause confirmed from Auth logs; application error copy updated on `feat/ops-portal-foundation` to distinguish email quota exhaustion from generic auth throttling. Supabase rate limits and SMTP settings have not been changed.
+- **Recommended fix:** Configure a verified custom SMTP provider and sender domain for production, check Auth > Rate Limits and email provider configuration, and test confirmation delivery with a controlled test account. Keep the current limits until SMTP and abuse controls are reviewed; do not simply raise quotas. Prevent repeated resend actions with a visible cooldown and clear error handling.
+- **Future prevention:** Monitor Auth 429s by endpoint/error code; add resend cooldown and user-facing status; use custom SMTP in production; include signup-confirmation tests in release checks.
+- **Verification performed:** Queried Supabase Auth logs and observed 429 `over_email_send_rate_limit` events on `/signup`; queried Supabase documentation for current Auth rate-limit behavior; updated the auth error message mapping on the feature branch.
+- **Limitations / checks not run:** No SMTP credentials or provider configuration were changed; no test email was sent; rate-limit configuration was not modified. Need to verify the production Site URL and redirect allow-list.
+- **Owner:** Fundi Connect maintainers
+- **Next review date:** 2026-12-24
