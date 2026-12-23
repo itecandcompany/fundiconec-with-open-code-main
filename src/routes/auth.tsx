@@ -75,7 +75,8 @@ function friendlyAuthError(msg: string) {
   if (m.includes("email not confirmed")) return "Please confirm your email address first.";
   if (m.includes("already been registered") || m.includes("already registered"))
     return "An account with this email already exists. Try signing in.";
-  if (m.includes("rate limit")) return "Too many attempts. Please wait a moment and try again.";
+  if (m.includes("over_email_send_rate_limit") || m.includes("email rate limit exceeded")) return "Email confirmation emails are temporarily rate-limited for this project. Please wait before trying again. If this continues, the platform owner needs to configure a custom SMTP provider.";
+  if (m.includes("rate limit")) return "Too many authentication attempts. Please wait before trying again.";
   if (m.includes("password should be at least")) return "Password must be at least 8 characters.";
   return toUserMessage(new Error(msg), "We couldn't complete that. Please try again.");
 }
