@@ -27,6 +27,7 @@ function AppLayout() {
       return;
     }
     let cancelled = false;
+    setFundiChecked(false);
     supabase
       .from("fundis")
       .select("id")
