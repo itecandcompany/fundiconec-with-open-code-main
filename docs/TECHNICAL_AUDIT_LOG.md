@@ -71,16 +71,16 @@ All timestamps use ISO 8601 with the Africa/Dar_es_Salaam offset (UTC+03:00). Ne
  
 ### FC-2026-12-23-004 — Authentication token exposed in shared verification redirect
 - **Date/time:** 2026-12-23T13:26:00+03:00
-- **Project / branch / commit / deployment:** Fundi Connect; Supabase project `kmdgxvhstsbyeihacjwa`; user-reported administrator credential change; exact session/token values intentionally excluded.
+- **Project / branch / commit / deployment:** Fundi Connect; Supabase project `kmdgxvhstsbyeihacjwa`; owner later clarified that administrator email, password, and existing sessions have not yet been changed or revoked; exact session/token values intentionally excluded.
 - **Area:** Supabase Auth, email verification, session security.
 - **Finding and evidence:** A full email-verification redirect URL containing an access token and refresh token was pasted into the conversation. Its redirect destination was `http://localhost:3000/`, indicating the verification flow may be using a local-development callback instead of the deployed production origin. The message also indicates a newly verified user is assigned the client role. These are two separate concerns: credential/session exposure and redirect configuration.
 - **Severity:** Critical for the exposed session; High for the production redirect configuration until verified.
 - **Impact:** Anyone obtaining a still-valid bearer token could potentially act as that user within the token's authorization scope. A localhost callback prevents a deployed user from returning to the production app reliably and can cause confusing or broken signup completion.
-- **Status:** In progress — token exposure recorded without reproducing secrets; session revocation and production redirect verification are required. Administrator credential changes are user-reported and have not been independently verified.
+- **Status:** In progress — token exposure recorded without reproducing secrets; owner confirmed administrator email/password rotation and session revocation have not yet been performed. Production redirect verification is also required.
 - **Recommended fix:** Revoke the exposed session/refresh-token family and sign the affected account out across sessions; require a fresh authentication. In Supabase Authentication URL Configuration, set the Site URL to the canonical production origin and add only the required production, preview, and localhost development redirect allow-list entries. Review the signup confirmation email template and application callback route; after successful verification, send users to the intended production onboarding route. Never put bearer tokens in logs, tickets, commits, screenshots, or audit records.
 - **Future prevention:** Use short-lived one-time verification links or server-side token-hash exchange; redact URL fragments and authorization headers from telemetry; validate redirect destinations against an allow-list; add an end-to-end signup/verify/redirect test against Preview and Production.
 - **Verification performed:** Reviewed the supplied URL structure and confirmed it contains bearer credentials and a localhost redirect. Confirmed the configured Supabase project is ACTIVE_HEALTHY and inspected public schema metadata; no auth setting was changed.
-- **Limitations / checks not run:** Session revocation was not performed from this conversation. Supabase Auth URL Configuration and email templates were not read or modified. Production verification redirect has not been tested.
+- **Limitations / checks not run:** Session revocation and administrator credential rotation were not performed from this conversation. Supabase Auth URL Configuration and email templates were not read or modified. Production verification redirect has not been tested.
 - **Owner:** Fundi Connect maintainers
 - **Next review date:** 2026-12-24
 
