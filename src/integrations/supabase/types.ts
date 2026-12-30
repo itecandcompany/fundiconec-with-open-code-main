@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      audit_log: {
+        Row: {
+          id: string
+          actor_user_id: string
+          action: string
+          target_table: string
+          target_id: string
+          delta: Json
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          actor_user_id: string
+          action: string
+          target_table: string
+          target_id: string
+          delta: Json
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          actor_user_id?: string
+          action?: string
+          target_table?: string
+          target_id?: string
+          delta?: Json
+          created_at?: string
+        }
+        Relationships: []
+      }
       fundis: {
         Row: {
           bio: string | null
