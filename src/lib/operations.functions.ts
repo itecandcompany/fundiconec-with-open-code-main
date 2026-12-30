@@ -76,7 +76,23 @@ export const getOperationsSnapshot = createServerFn({ method: "GET" })
             { headers: { "X-GitHub-Api-Version": "2022-11-28" } },
           );
           if (!result.ok || !result.data) return { state: "error", detail: `GitHub API returned HTTP ${result.status}.` };
-          return { state: "connected", detail: result.data.title ?? "PR #3", pullRequestState: result.data.state ?? "unknown", draft: !!result.data.draft, headSha: result.data.head?.sha ?? null, url: result.data.html_url ?? null };
+          let checksDetail = "Commit checks unavailable";
+          if (result.data.head?.sha) {
+            const checks = await readProvider<{ total_count?: number; check_runs?: Array<{ status?: string; conclusion?: string }> }>(
+              `https://api.github.com/repos/${REPOSITORY}/commits/${result.data.head.sha}/check-runs`,
+              githubToken,
+              { headers: { "X-GitHub-Api-Version": "2022-11-28" } },
+            );
+            if (checks.ok && checks.data) {
+              const runs = checks.data.check_runs ?? [];
+              const failed = runs.filter((run) => run.conclusion === "failure").length;
+              const pending = runs.filter((run) => run.status !== "completed").length;
+              checksDetail = `${runs.length} checks · ${failed} failed · ${pending} pending`;
+            } else {
+              checksDetail = `Checks API HTTP ${checks.status}`;
+            }
+          }
+          return { state: "connected", detail: result.data.title ?? "PR #3", pullRequestState: result.data.state ?? "unknown", draft: !!result.data.draft, headSha: result.data.head?.sha ?? null, url: result.data.html_url ?? null, checksDetail };
         } catch {
           return { state: "error", detail: "GitHub API request failed or timed out." };
         }
