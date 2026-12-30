@@ -2,6 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
 
 const PROJECT_ID = "prj_8Ayiw1xeB9FpCTYx92am9u5fK0K7";
 const TEAM_ID = "team_WvsmGwiQYpbbG9tlplaqHadV";
@@ -21,7 +23,7 @@ type Incident = {
   description: string; nextAction: string; status: string; updatedAt?: string;
 };
 
-async function requireOperationsAdmin(context: { supabase: { from: (table: string) => any }; userId: string }) {
+async function requireOperationsAdmin(context: { supabase: SupabaseClient<Database>; userId: string }) {
   const { data, error } = await context.supabase
     .from("user_roles")
     .select("role")
