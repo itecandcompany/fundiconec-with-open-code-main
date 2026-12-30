@@ -25,6 +25,7 @@ type Provider = {
   state: "connected" | "needs_configuration" | "error" | string;
   detail: string;
   pullRequestState?: string;
+  checksDetail?: string;
   draft?: boolean;
   headSha?: string | null;
   url?: string | null;
@@ -104,7 +105,7 @@ function TechnicalOperations() {
   };
 
   const providers = snapshot ? [
-    { name: "GitHub", icon: Github, data: snapshot.providers.github, link: "https://github.com/itecandcompany/fundiconec-with-open-code-main", detail: snapshot.providers.github.pullRequestState ? `PR #3 · ${snapshot.providers.github.pullRequestState}${snapshot.providers.github.draft ? " · draft" : ""}` : snapshot.providers.github.detail },
+    { name: "GitHub", icon: Github, data: snapshot.providers.github, link: "https://github.com/itecandcompany/fundiconec-with-open-code-main", detail: snapshot.providers.github.pullRequestState ? `PR #3 · ${snapshot.providers.github.pullRequestState}${snapshot.providers.github.draft ? " · draft" : ""}${snapshot.providers.github.checksDetail ? ` · ${snapshot.providers.github.checksDetail}` : ""}` : snapshot.providers.github.detail },
     { name: "Vercel", icon: Globe, data: snapshot.providers.vercel, link: "https://vercel.com/itecandcompany-3805s-projects/fundiconec-with-open-code-main", detail: snapshot.providers.vercel.deploymentState ? `Latest preview · ${snapshot.providers.vercel.deploymentState}` : snapshot.providers.vercel.detail },
     { name: "Supabase Management", icon: Database, data: snapshot.providers.supabase, link: "https://supabase.com/dashboard/project/kmdgxvhstsbyeihacjwa", detail: snapshot.providers.supabase.projectStatus ?? snapshot.providers.supabase.detail },
   ] : [];
