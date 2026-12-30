@@ -49,7 +49,7 @@ async function isAdmin(supabaseAdmin: SupabaseClient<Database>, userId: string) 
 }
 
 export const adminSetUserRole = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => roleSchema.parse(input))
+  .validator((input: unknown) => roleSchema.parse(input))
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
     await requireAdmin(context);
@@ -87,7 +87,7 @@ export const adminSetUserRole = createServerFn({ method: "POST" })
   });
 
 export const adminSetUserSuspended = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => suspendSchema.parse(input))
+  .validator((input: unknown) => suspendSchema.parse(input))
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
     await requireAdmin(context);
