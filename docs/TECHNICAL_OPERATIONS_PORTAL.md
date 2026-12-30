@@ -91,7 +91,7 @@ Incident status changes are appended to `public.audit_log` with the authenticate
 - Vercel runtime error query over the last 24 hours returned no runtime error clusters.
 - Supabase advisor query reported leaked-password protection disabled and 30 RLS initialization-plan performance warnings.
 - GitHub/Vercel/Supabase Management API live integration is incomplete until the missing provider tokens are added.
-- Authenticated browser tests for admin/non-admin access, incident status persistence, and the admin+fundi+client workflow have not yet been run.
+- Authenticated browser tests for admin/non-admin access, incident status persistence, and the admin+fundi+client workflow have not yet been run. The following docs-only audit commit triggered another queued preview.
 - No production merge or deployment is authorized by this change.
 
 
