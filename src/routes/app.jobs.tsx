@@ -37,15 +37,23 @@ const ACTIVE_STATUSES: JobStatus[] = [
 
 function JobsHistory() {
   const t = useT();
-  const { user, profile } = useAuth();
+  const { user, profile, roles } = useAuth();
   const navigate = useNavigate();
-  const isFundi = profile?.role === "fundi";
+  const hasFundiRole = roles.includes("fundi") || profile?.role === "fundi";
+  const hasClientRole = roles.includes("client") || profile?.role === "client";
+  const [jobMode, setJobMode] = useState<"client" | "fundi">("client");
+  const isFundi = hasFundiRole && (!hasClientRole || jobMode === "fundi");
   const [jobs, setJobs] = useState<JobRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [receiptJobId, setReceiptJobId] = useState<string | null>(null);
 
   useEffect(() => {
+    if (hasFundiRole && !hasClientRole) setJobMode("fundi");
+  }, [hasFundiRole, hasClientRole]);
+
+  useEffect(() => {
     if (!user || !profile) return;
+    setLoading(true);
     // A fundi's history is jobs they were hired for, not jobs they
     // requested — `client_id` (the original, client-only query) always
     // returned zero rows for a fundi, since a fundi is never its own
@@ -79,6 +87,13 @@ function JobsHistory() {
           {t(isFundi ? "jobs.subtitleFundi" : "jobs.subtitle")}
         </p>
       </header>
+
+      {hasFundiRole && hasClientRole && (
+        <div className="mx-auto flex max-w-2xl gap-2 px-4 pt-4 lg:max-w-5xl lg:px-8" role="group" aria-label="Choose job history role">
+          <button type="button" onClick={() => setJobMode("client")} aria-pressed={jobMode === "client"} className={`rounded-full border px-3 py-2 text-xs font-medium transition-colors ${jobMode === "client" ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background"}`}>Client requests</button>
+          <button type="button" onClick={() => setJobMode("fundi")} aria-pressed={jobMode === "fundi"} className={`rounded-full border px-3 py-2 text-xs font-medium transition-colors ${jobMode === "fundi" ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background"}`}>Fundi jobs</button>
+        </div>
+      )}
 
       <main className="px-4 py-4 space-y-2 max-w-2xl mx-auto lg:max-w-5xl lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0 lg:px-8 lg:py-6">
         {loading ? (

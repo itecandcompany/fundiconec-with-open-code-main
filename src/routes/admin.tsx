@@ -9,16 +9,17 @@ export const Route = createFileRoute("/admin")({
 });
 
 function AdminLayout() {
-  const { user, profile, loading } = useAuth();
+  const { user, profile, roles, loading } = useAuth();
+  const isAdmin = roles.includes("admin") || profile?.role === "admin";
   const navigate = useNavigate();
 
   useEffect(() => {
     if (loading) return;
     if (!user) navigate({ to: "/auth", search: { role: "client" } });
-    else if (profile && profile.role !== "admin") navigate({ to: "/app" });
-  }, [user, profile, loading, navigate]);
+    else if (profile && !isAdmin) navigate({ to: "/app" });
+  }, [user, profile, isAdmin, loading, navigate]);
 
-  if (loading || !profile || profile.role !== "admin") {
+  if (loading || !profile || !isAdmin) {
     return (
       <div className="min-h-screen grid place-items-center text-muted-foreground">
         Loading admin…

@@ -49,7 +49,7 @@ async function isAdmin(supabaseAdmin: SupabaseClient<Database>, userId: string) 
 }
 
 export const adminSetUserRole = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => roleSchema.parse(input))
+  .validator((input: unknown) => roleSchema.parse(input))
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
     await requireAdmin(context);
@@ -72,22 +72,22 @@ export const adminSetUserRole = createServerFn({ method: "POST" })
       .eq("id", data.targetUserId);
     if (profileError) throw new Error("Unable to update role");
 
-    const { error: deleteError } = await supabaseAdmin
+    // Role assignments are additive: changing a user's primary profile role
+    // must not silently erase their other capabilities (e.g. admin + fundi).
+    // Role removal requires a separate, explicit workflow with its own safeguards.
+    const { error: roleError } = await supabaseAdmin
       .from("user_roles")
-      .delete()
-      .eq("user_id", data.targetUserId);
-    if (deleteError) throw new Error("Unable to update role");
-
-    const { error: insertError } = await supabaseAdmin
-      .from("user_roles")
-      .insert({ user_id: data.targetUserId, role: data.role });
-    if (insertError) throw new Error("Unable to update role");
+      .upsert(
+        { user_id: data.targetUserId, role: data.role },
+        { onConflict: "user_id,role", ignoreDuplicates: true },
+      );
+    if (roleError) throw new Error("Unable to assign role");
 
     return { ok: true as const };
   });
 
 export const adminSetUserSuspended = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => suspendSchema.parse(input))
+  .validator((input: unknown) => suspendSchema.parse(input))
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
     await requireAdmin(context);

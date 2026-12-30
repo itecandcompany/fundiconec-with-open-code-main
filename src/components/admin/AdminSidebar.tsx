@@ -12,13 +12,14 @@ import {
   SidebarFooter,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { LayoutDashboard, Users, Briefcase, Wrench, ArrowLeft, Shield } from "lucide-react";
+import { LayoutDashboard, Users, Briefcase, Wrench, ArrowLeft, Shield, Activity } from "lucide-react";
 
 const items = [
   { title: "Overview", url: "/admin", icon: LayoutDashboard, exact: true },
   { title: "Users & Fundis", url: "/admin/users", icon: Users },
   { title: "Jobs Monitor", url: "/admin/jobs", icon: Briefcase },
   { title: "Problem Catalog", url: "/admin/catalog", icon: Wrench },
+  { title: "Technical Operations", url: "/admin/operations", icon: Activity },
 ];
 
 export default function AdminSidebar() {
