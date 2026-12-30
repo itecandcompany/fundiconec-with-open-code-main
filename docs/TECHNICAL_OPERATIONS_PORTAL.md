@@ -56,8 +56,8 @@ A friendly, admin-only control room for diagnosing and tracking technical issues
 - [x] Add admin-only server-side diagnostics: live Supabase database counts plus optional GitHub PR and Vercel deployment API adapters; provider tokens remain server-side. GitHub/Vercel API tokens and the Supabase Management API token are not yet present in the linked Vercel project, so those adapters report needs_configuration until the owner adds them.
 - [x] Inspect Supabase Auth logs and identify the email confirmation 429 rate-limit error.
 - [x] Add multi-role support foundation and assign Gene the admin, fundi, and client role rows.
-- [ ] Validate multi-role fundi/client workflows in a Vercel preview with authenticated browser sessions; database role assignments and the preview build alone do not prove the end-to-end workflow.
-- [ ] Review existing RLS and create a dedicated incidents schema/migration only after access requirements are documented.
+- [ ] Validate multi-role fundi/client workflows in a Vercel preview with authenticated browser sessions. Code now supports admin/fundi/client capability checks, marketplace switching and separate client/fundi job-history modes; database role assignments are verified, but end-to-end actions remain untested.
+- [x] Review existing audit_log RLS policies; reuse its service-role write and admin-read policies for append-only incident status history, without adding a new production table.
 - [x] Add searchable incident management with severity/status filters and status updates appended to the existing Supabase audit_log. Initial incidents are seeded in code; automated provider-event ingestion/deduplication and ownership/verification fields remain future work.
 - [ ] Add safe runbooks and production mutation approval gates.
 - [ ] Add tests for authorization, secret redaction, provider failures, stale data, and audit events.
@@ -93,3 +93,6 @@ Incident status changes are appended to `public.audit_log` with the authenticate
 - GitHub/Vercel/Supabase Management API live integration is incomplete until the missing provider tokens are added.
 - Authenticated browser tests for admin/non-admin access, incident status persistence, and the admin+fundi+client workflow have not yet been run.
 - No production merge or deployment is authorized by this change.
+
+
+The multi-role UI also displays all assigned roles in Admin > Users & Fundis. The admin route uses the assigned `admin` capability rather than only the primary profile role. The fundi dashboard includes a client-marketplace switch for accounts that also have the client role; the job-history page provides separate Client requests / Fundi jobs views. These are code-path changes pending authenticated browser verification.
