@@ -53,12 +53,12 @@ A friendly, admin-only control room for diagnosing and tracking technical issues
 - [x] Confirm the linked Supabase project is reachable and inspect public table metadata.
 - [x] Create feature branch and begin portal foundation.
 - [x] Add an admin-only Technical Operations dashboard with service-state panels, deployment evidence, severity metrics, authentication watch, release gate, and a prioritized incident queue. Provider-console links are secondary shortcuts, not the dashboard itself.
-- [ ] Build server-side GitHub, Vercel, and Supabase read-only adapters and replace dated evidence snapshots with live, timestamped diagnostics.
+- [x] Add admin-only server-side diagnostics: live Supabase database counts plus optional GitHub PR and Vercel deployment API adapters; provider tokens remain server-side. GitHub/Vercel API tokens and the Supabase Management API token are not yet present in the linked Vercel project, so those adapters report needs_configuration until the owner adds them.
 - [x] Inspect Supabase Auth logs and identify the email confirmation 429 rate-limit error.
 - [x] Add multi-role support foundation and assign Gene the admin, fundi, and client role rows.
-- [ ] Validate multi-role fundi/client workflows in a Vercel preview.
+- [ ] Validate multi-role fundi/client workflows in a Vercel preview with authenticated browser sessions; database role assignments and the preview build alone do not prove the end-to-end workflow.
 - [ ] Review existing RLS and create a dedicated incidents schema/migration only after access requirements are documented.
-- [ ] Add incident ingestion, deduplication, severity, ownership, status, and verification workflow.
+- [x] Add searchable incident management with severity/status filters and status updates appended to the existing Supabase audit_log. Initial incidents are seeded in code; automated provider-event ingestion/deduplication and ownership/verification fields remain future work.
 - [ ] Add safe runbooks and production mutation approval gates.
 - [ ] Add tests for authorization, secret redaction, provider failures, stale data, and audit events.
 - [ ] Verify production email confirmation redirects and administrator access.
@@ -70,3 +70,26 @@ A friendly, admin-only control room for diagnosing and tracking technical issues
 - Supabase Auth logs confirm project-wide email confirmation send throttling (429 `over_email_send_rate_limit`) and localhost as the signup referer. Custom SMTP and production Auth URL configuration still need review.
 - The missing `package-lock.json` remains an open reproducibility finding.
 - The portal route is registered in the generated TanStack route tree. The UI now presents a real operations-dashboard layout (service-state panels, deployment evidence, incident queue, auth watch, and release gate) rather than link cards. Provider connections are not yet wired into the application: the displayed incidents and deployment states are evidence snapshots, not live feeds. The latest dashboard commit `7bb4a33` has a Vercel preview deployment in BUILDING state; build result and browser rendering are not yet verified.
+
+
+## Current integration configuration (2026-12-30)
+
+The dashboard now calls an admin-protected server function. It checks live Supabase database reachability and record counts using the existing server-only Supabase service key. GitHub PR metadata and Vercel preview deployment data are fetched only when the corresponding server environment variables are present.
+
+Required Vercel project environment variables (server-only; never prefix with `VITE_`):
+- `GITHUB_TOKEN`: fine-grained GitHub token with read-only repository metadata, pull requests, and checks access for `itecandcompany/fundiconec-with-open-code-main`.
+- `VERCEL_API_TOKEN`: Vercel token with read access to the Fundi Connect project and its deployments.
+- `SUPABASE_ACCESS_TOKEN`: optional Supabase personal access token used only for the Supabase Management API project status endpoint. The database data-plane check works without it.
+
+These variables were not present in the linked Vercel project when checked on 2026-12-30. Until added, GitHub, Vercel and Supabase Management API cards correctly display `needs_configuration`. The Supabase database card is independently live.
+
+Incident status changes are appended to `public.audit_log` with the authenticated admin as actor, target table `ops_incidents`, stable incident UUID and a JSON status delta. The server endpoint verifies the caller's `user_roles.role = admin` before using the service-role client. It does not expose service credentials to the browser. The initial incident definitions remain code-seeded; automated event ingestion and provider alert deduplication are not implemented.
+
+## Validation status (2026-12-30)
+
+- Vercel preview for commit `198421a0bc1548125df15caf20455f834e19d208` reached READY and the GitHub Vercel commit status was success. That commit predates the live diagnostics and incident-management code; the latest commits still need a new preview build.
+- Vercel runtime error query over the last 24 hours returned no runtime error clusters.
+- Supabase advisor query reported leaked-password protection disabled and 30 RLS initialization-plan performance warnings.
+- GitHub/Vercel/Supabase Management API live integration is incomplete until the missing provider tokens are added.
+- Authenticated browser tests for admin/non-admin access, incident status persistence, and the admin+fundi+client workflow have not yet been run.
+- No production merge or deployment is authorized by this change.
