@@ -174,3 +174,33 @@ All timestamps use ISO 8601 with the Africa/Dar_es_Salaam offset (UTC+03:00). Ne
 - **Limitations / checks not run:** Typecheck, automated tests, authenticated admin UI test, and preview build are pending.
 - **Owner:** Fundi Connect maintainers
 - **Next review date:** 2026-12-24
+
+
+### FC-2026-12-30-001 — Live operations diagnostics and incident status tracking added
+- **Date/time:** 2026-12-30T13:00:00+03:00
+- **Project / branch:** `itecandcompany/fundiconec-with-open-code-main`, `feat/ops-portal-foundation`.
+- **Area:** Operations portal, observability, incident management.
+- **Finding and evidence:** The previous portal displayed hardcoded provider snapshots and non-searchable incident cards. The linked Vercel project environment variable inventory contained the existing Supabase application keys but no `GITHUB_TOKEN`, `VERCEL_API_TOKEN`, or `SUPABASE_ACCESS_TOKEN`.
+- **Severity:** Medium
+- **Impact:** The dashboard could not honestly show live provider connectivity, and administrators could not search or track incident status changes.
+- **Status:** Partially remediated on feature branch. Added admin-protected server diagnostics for live Supabase database record counts and optional GitHub PR / Vercel preview API calls. Missing provider credentials return `needs_configuration`; no secrets are exposed to the browser. Added incident search, severity/status filters, and append-only status history through `public.audit_log`.
+- **Recommended fix:** Owner should add the missing least-privilege server-only tokens to Vercel, redeploy the preview, and verify each provider card reports a real API response. Then add provider-event ingestion and deduplication.
+- **Future prevention:** Keep provider tokens server-only, use read-only scopes, time out provider requests, show stale/unknown states honestly, and audit every incident status change.
+- **Verification performed:** Inspected Vercel environment variable names without decrypting values; confirmed the latest previously completed preview and no runtime error clusters in the 24-hour query; confirmed Supabase database queries can be performed with the existing server-side client. Supabase advisor results include leaked-password protection disabled and 30 RLS initialization-plan warnings.
+- **Limitations / checks not run:** Newest preview build is queued/pending at time of record. GitHub, Vercel and Supabase Management API tokens are not configured, so those live adapters cannot yet be tested end-to-end. No production settings or data were changed.
+- **Owner:** Fundi Connect maintainers
+- **Next review date:** 2026-12-31
+
+### FC-2026-12-30-002 — Multi-role admin and job-history capability checks improved
+- **Date/time:** 2026-12-30T13:00:00+03:00
+- **Project / branch:** `itecandcompany/fundiconec-with-open-code-main`, `feat/ops-portal-foundation`.
+- **Area:** Authorization, client/fundi workflows.
+- **Finding and evidence:** Admin layout authorization and job-history mode previously depended on `profiles.role`, even though the app now supports multiple role rows in `user_roles`. A user whose primary role was admin could therefore be denied secondary admin capability in some paths or have fundi job history misclassified as client history.
+- **Severity:** High
+- **Impact:** Multi-role accounts could have inconsistent admin navigation and incorrect job-history queries.
+- **Status:** Remediated on feature branch: admin layout now checks assigned admin capability; job history offers separate Client requests and Fundi jobs modes for accounts with both roles.
+- **Verification performed:** Read-only SQL query on 2026-12-30 confirmed Gene's primary role is admin, assigned roles include admin/client/fundi, account is not suspended, and a fundi profile exists. Existing fundi open-jobs server function already checks the assigned fundi role independently of the primary profile role.
+- **Limitations / checks not run:** No authenticated browser test has confirmed that Gene can open the admin console, receive a live matching job, submit a quote, switch job-history modes, or create a client request. Latest Vercel preview for commit `69ae814` was queued/pending at time of record.
+- **Future prevention:** Use assigned roles for capability checks; preserve primary profile role only for legacy display/compatibility; add regression coverage for every supported role combination.
+- **Owner:** Fundi Connect maintainers
+- **Next review date:** 2026-12-31
