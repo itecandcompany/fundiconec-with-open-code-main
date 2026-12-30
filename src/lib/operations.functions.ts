@@ -38,13 +38,12 @@ function safeString(value: unknown, fallback = "") {
 }
 
 async function readProvider<T>(url: string, token: string, init: RequestInit = {}): Promise<{ ok: boolean; status: number; data: T | null }> {
+  const headers = new Headers(init.headers);
+  headers.set("Accept", "application/json");
+  headers.set("Authorization", `Bearer ${token}`);
   const response = await fetch(url, {
     ...init,
-    headers: {
-      Accept: "application/json",
-      Authorization: `Bearer ${token}`,
-      ...(init.headers ?? {}),
-    },
+    headers,
     signal: AbortSignal.timeout(9000),
   });
   const data = response.ok ? (await response.json() as T) : null;
