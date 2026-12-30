@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
@@ -80,7 +81,7 @@ const NEXT: Partial<Record<JobStatus, { next: JobStatus; label: string }>> = {
 };
 
 export default function FundiLivePanel() {
-  const { user } = useAuth();
+  const { user, roles } = useAuth();
   const loadOpenJobs = useServerFn(getOpenJobsForFundi);
   const [available, setAvailable] = useState(false);
   const [pos, setPos] = useState<[number, number] | null>(null);
@@ -589,6 +590,13 @@ export default function FundiLivePanel() {
 
   return (
     <div className="space-y-4">
+      {roles.includes("client") && (
+        <div className="flex justify-end">
+          <Link to="/app/" className="rounded-full border border-border bg-background px-3 py-2 text-xs font-medium text-primary hover:bg-muted">
+            Switch to client marketplace →
+          </Link>
+        </div>
+      )}
       {/* Online toggle */}
       <Card className="p-4 flex items-center justify-between bg-gradient-to-br from-card to-secondary/30 border-2">
         <div>
