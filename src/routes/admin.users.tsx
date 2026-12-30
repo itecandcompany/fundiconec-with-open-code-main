@@ -51,6 +51,7 @@ function AdminUsers() {
   const { user } = useAuth();
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [fundis, setFundis] = useState<Record<string, Fundi>>({});
+  const [assignedRoles, setAssignedRoles] = useState<Record<string, AppRole[]>>({});
   const [q, setQ] = useState("");
   const [tab, setTab] = useState<"all" | "client" | "fundi" | "admin">("all");
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -59,14 +60,22 @@ function AdminUsers() {
   const setUserSuspended = useServerFn(adminSetUserSuspended);
 
   const load = async () => {
-    const [{ data: p }, { data: f }] = await Promise.all([
+    const [{ data: p }, { data: f }, { data: roleRows }] = await Promise.all([
       supabase.from("profiles").select("*").order("created_at", { ascending: false }).limit(500),
       supabase.from("fundis").select("*"),
+      supabase.from("user_roles").select("user_id, role"),
     ]);
     setProfiles((p as Profile[]) ?? []);
     const map: Record<string, Fundi> = {};
     for (const r of (f as Fundi[]) ?? []) map[r.id] = r;
     setFundis(map);
+    const roleMap: Record<string, AppRole[]> = {};
+    for (const row of roleRows ?? []) {
+      const role = row.role as AppRole;
+      if (!roleMap[row.user_id]) roleMap[row.user_id] = [];
+      if (ROLES.includes(role) && !roleMap[row.user_id].includes(role)) roleMap[row.user_id].push(role);
+    }
+    setAssignedRoles(roleMap);
   };
 
   useEffect(() => {
@@ -76,17 +85,19 @@ function AdminUsers() {
   const filtered = useMemo(() => {
     const ql = q.trim().toLowerCase();
     return profiles.filter((p) => {
-      if (tab !== "all" && p.role !== tab) return false;
+      if (tab !== "all" && !(assignedRoles[p.id] ?? [p.role]).includes(tab)) return false;
       if (!ql) return true;
       return p.full_name.toLowerCase().includes(ql) || (p.phone ?? "").toLowerCase().includes(ql);
     });
-  }, [profiles, q, tab]);
+  }, [profiles, q, tab, assignedRoles]);
 
   const counts = useMemo(() => {
     const c = { all: profiles.length, client: 0, fundi: 0, admin: 0 };
-    for (const p of profiles) c[p.role]++;
+    for (const p of profiles) {
+      for (const role of assignedRoles[p.id] ?? [p.role]) c[role]++;
+    }
     return c;
-  }, [profiles]);
+  }, [profiles, assignedRoles]);
 
   const changeRole = async (target: Profile, role: AppRole) => {
     if (role === target.role) return;
@@ -94,6 +105,7 @@ function AdminUsers() {
     try {
       await setUserRole({ data: { targetUserId: target.id, role } });
       setProfiles((prev) => prev.map((p) => (p.id === target.id ? { ...p, role } : p)));
+      setAssignedRoles((prev) => ({ ...prev, [target.id]: Array.from(new Set([...(prev[target.id] ?? [target.role]), role])) }));
       toast.success(`${target.full_name} is now ${role}`);
     } catch (err) {
       toast.error(await serverFnErrorMessage(err, "Unable to update role"));
@@ -174,18 +186,15 @@ function AdminUsers() {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
                     <div className="font-medium truncate">{p.full_name}</div>
-                    <Badge
-                      variant={
-                        p.role === "admin"
-                          ? "default"
-                          : p.role === "fundi"
-                            ? "secondary"
-                            : "outline"
-                      }
-                      className="text-[10px]"
-                    >
-                      {p.role}
-                    </Badge>
+                    {(assignedRoles[p.id] ?? [p.role]).map((role) => (
+                      <Badge
+                        key={role}
+                        variant={role === "admin" ? "default" : role === "fundi" ? "secondary" : "outline"}
+                        className="text-[10px]"
+                      >
+                        {role}{role === p.role ? " · primary" : ""}
+                      </Badge>
+                    ))}
                     {p.is_suspended && (
                       <Badge variant="destructive" className="text-[10px]">
                         Suspended
