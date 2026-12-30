@@ -217,6 +217,6 @@ All timestamps use ISO 8601 with the Africa/Dar_es_Salaam offset (UTC+03:00). Ne
 - **Recommended fix:** Obtain the exact npm audit report from a clean install using a committed lockfile; identify package names, dependency paths and patched versions; review and explicitly approve only required install scripts; identify and remove the source of the obsolete `cache-dir` config. Do not use `npm audit fix --force` blindly.
 - **Future prevention:** Commit a lockfile, use `npm ci`, scan dependencies in CI, review install scripts and fail release on unresolved high/critical advisories.
 - **Verification performed:** Inspected Vercel build output; confirmed the deployment reached READY for the earlier portal code. Updated TanStack server-function validators on the branch.
-- **Limitations / checks not run:** Exact advisory IDs and affected package paths remain unknown. The newest preview for commit `dc0f913` is building; latest validator changes have not yet been verified by a completed build. No dependency upgrade or install-script approval was made.
+- **Limitations / checks not run:** Exact advisory IDs and affected package paths remain unknown. Preview for commit `dc0f913a63b79e30e00eb441b0a1db31521a6f8b` reached READY, and HTTP smoke checks returned 200 for `/admin/operations`, `/app/jobs`, and `/app/`. The subsequent audit-log-only commit triggered another queued preview. No dependency upgrade or install-script approval was made.
 - **Owner:** Fundi Connect maintainers
 - **Next review date:** 2026-12-31
