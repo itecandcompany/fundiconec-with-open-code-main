@@ -204,3 +204,19 @@ All timestamps use ISO 8601 with the Africa/Dar_es_Salaam offset (UTC+03:00). Ne
 - **Future prevention:** Use assigned roles for capability checks; preserve primary profile role only for legacy display/compatibility; add regression coverage for every supported role combination.
 - **Owner:** Fundi Connect maintainers
 - **Next review date:** 2026-12-31
+
+
+### FC-2026-12-30-003 — Latest Vercel install reports moderate and high npm vulnerabilities
+- **Date/time:** 2026-12-30T13:08:00+03:00
+- **Project / branch / deployment:** `itecandcompany/fundiconec-with-open-code-main`, `feat/ops-portal-foundation`; preview deployment `dpl_3JUkADGeJXiPDNrsLSNj9TjwB5tE` for commit `405cecb`.
+- **Area:** Dependency security, build pipeline, supply-chain.
+- **Finding and evidence:** Vercel install output reports 580 packages audited and `2 vulnerabilities (1 moderate, 1 high)`. It also warns that four packages have install scripts not covered by the current allow-list (`esbuild` and `workerd`) and reports an unknown npm `cache-dir` configuration. TanStack Start warned that `createServerFn().inputValidator()` is deprecated.
+- **Severity:** High for the unresolved high-severity npm advisory; Medium for the moderate advisory; Low pending review for install-script and npm config warnings.
+- **Impact:** Dependency vulnerabilities may affect runtime or build supply-chain security. Unreviewed install scripts expand the build-time execution surface. Deprecated server-function validation APIs may be removed in a future framework release.
+- **Status:** Open for dependency vulnerabilities and install-script/config warnings. The deprecated `inputValidator()` calls were replaced with the supported `.validator()` API on the feature branch after the warning was observed.
+- **Recommended fix:** Obtain the exact npm audit report from a clean install using a committed lockfile; identify package names, dependency paths and patched versions; review and explicitly approve only required install scripts; identify and remove the source of the obsolete `cache-dir` config. Do not use `npm audit fix --force` blindly.
+- **Future prevention:** Commit a lockfile, use `npm ci`, scan dependencies in CI, review install scripts and fail release on unresolved high/critical advisories.
+- **Verification performed:** Inspected Vercel build output; confirmed the deployment reached READY for the earlier portal code. Updated TanStack server-function validators on the branch.
+- **Limitations / checks not run:** Exact advisory IDs and affected package paths remain unknown. The newest preview for commit `dc0f913` is building; latest validator changes have not yet been verified by a completed build. No dependency upgrade or install-script approval was made.
+- **Owner:** Fundi Connect maintainers
+- **Next review date:** 2026-12-31
