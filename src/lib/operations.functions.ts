@@ -147,7 +147,7 @@ export const getOperationsIncidents = createServerFn({ method: "GET" })
   });
 
 export const updateOperationsIncident = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => z.object({
+  .validator((input: unknown) => z.object({
     incidentId: z.string().uuid(),
     status: z.enum(["Open", "Investigating", "Resolved"]),
   }).parse(input))
